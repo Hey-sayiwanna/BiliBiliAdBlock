@@ -3,6 +3,7 @@ import test from "node:test";
 import gRPC from "@nsnanocat/grpc";
 import { Console } from "@nsnanocat/util";
 import { ViewReply, ViewProgressReply } from "@biliverse/protobuf/bilibili/app/view/v1/view.js";
+import { DmViewReply } from "@biliverse/protobuf/bilibili/community/service/dm/v1/dm.js";
 import { MainListReply } from "@biliverse/protobuf/bilibili/main/community/reply/v1/reply.js";
 import { SubjectDescriptionReply } from "@biliverse/protobuf/bilibili/main/community/reply/v2/reply.js";
 import { runDefaultWords, runSurge } from "./surge-runtime.mjs";
@@ -23,6 +24,7 @@ for (const agent of [ipad, `grpc-c++/1.66.2 ${ipad}`]) {
       relates: [...Array.from({ length: 40 }, () => ({ goto: "av", title: "normal" })), { goto: "cm" }],
     }, decoded => { assert.equal(decoded.relates.length, 40); assert.ok(decoded.relates.every(item => item.goto === "av")); }],
     ["bilibili.app.view.v1.View/ViewProgress", ViewProgressReply, { videoGuide: {} }, decoded => assert.equal(decoded.videoGuide, undefined)],
+    ["bilibili.community.service.dm.v1.DM/DmView", DmViewReply, { activityMeta: ["{\"id\":10011}"], allow: true }, decoded => { assert.deepEqual(decoded.activityMeta, []); assert.equal(decoded.allow, true); }],
   ]) {
     test(`iPad completes ${path} and preserves normal content (${agent.startsWith("grpc") ? "grpc" : "native"} UA)`, async () => {
       const payload = type.toBinary(type.create(value));
@@ -45,14 +47,11 @@ for (const agent of [ipad, `grpc-c++/1.66.2 ${ipad}`]) {
 }
 
 for (const host of ["grpc.biliapi.net", "app.bilibili.com", "app.biliapi.net", "app.biliapi.com"]) {
-  test(`iPad DefaultWords mock contains an explicit successful completion status on ${host}`, async () => {
+  test(`iPad DefaultWords passes through untouched on ${host}`, async () => {
     const result = await runDefaultWords(`https://${host}/bilibili.app.interface.v1.Search/DefaultWords`, {
       "user-agent": ipad, "x-bili-moss-engine-type": "1",
     });
-    assert.equal(result.status, 200);
-    assert.equal(header(result, "grpc-status"), "0");
-    assert.equal(header(result, "content-type"), "application/grpc");
-    assert.deepEqual(Array.from(result.body), [0, 0, 0, 0, 0]);
+    assert.equal(result, undefined);
   });
 }
 
@@ -62,9 +61,6 @@ for (const [agent, expected] of [["bili-universal/1", "0"], ["bili-blue/1", "0"]
       status: 200, headers: { "content-type": "application/grpc" }, body: gRPC.encode(new Uint8Array()),
     }, { requestHeaders: { "user-agent": agent } });
     assert.equal(header(result, "grpc-status"), expected);
-    const mocked = await runDefaultWords("https://app.bilibili.com/bilibili.app.interface.v1.Search/DefaultWords", { "user-agent": agent });
-    assert.equal(header(mocked, "grpc-status"), "0");
-    assert.deepEqual(Array.from(mocked.body), [0, 0, 0, 0, 0]);
   });
 }
 

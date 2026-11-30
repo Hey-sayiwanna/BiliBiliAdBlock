@@ -1,5 +1,5 @@
 /**
- * Bilibili JSON ad cleaner for Surge.
+ * Bilibili JSON ad cleaner for Surge (v1.5.2).
  *
  * Local project adaptation by Hey-sayiwanna.
  * Feed/search/live-room handling is derived from BiliUniverse/ADBlock
@@ -36,10 +36,22 @@ function cleanResponse(path, data) {
       break;
     case "/x/v2/feed/index/story":
     case "/x/v2/feed/index/relate/story":
+      if (data?.data && typeof data.data === "object") {
+        delete data.data.free_flow_toast;
+        delete data.data.tf_toast;
+        delete data.data.tf_panel_customized;
+      }
       if (Array.isArray(data?.data?.items)) {
         data.data.items = data.data.items.filter((item) => item && !isAd(item) &&
           !["vertical_ad_av", "vertical_ad_picture", "vertical_ad_live", "vertical_pgc"].includes(item.card_goto));
         for (const item of data.data.items) {
+          delete item.free_flow_toast;
+          delete item.tf_toast;
+          delete item.tf_panel_customized;
+          delete item.story_cart_icon;
+          if (item?.online && typeof item.online === "object") {
+            delete item.online.player_online_logo;
+          }
           if (!Array.isArray(item.share_bottom_button)) continue;
           item.share_bottom_button = item.share_bottom_button.filter((button) => {
             if (button?.type !== 20 || !Array.isArray(button.button_metas)) return true;
@@ -60,7 +72,7 @@ function cleanResponse(path, data) {
       }
       break;
     case "/x/resource/top/activity":
-      data.data = {};
+      data.data = null;
       break;
     case "/xlive/app-room/v1/index/getInfoByRoom":
     case "/xlive/app-room/v1/index/getInfoByUser":
@@ -81,6 +93,13 @@ function cleanFeed(data) {
 
   data.data.items = data.data.items
     .map((item) => {
+      if (item && typeof item === "object") {
+        delete item.free_flow_toast;
+        delete item.tf_toast;
+        if (item.online && typeof item.online === "object") {
+          delete item.online.player_online_logo;
+        }
+      }
       if (["banner_v8", "banner_ipad_v8"].includes(item?.card_type) && Array.isArray(item?.banner_item)) {
         item.banner_item = item.banner_item.filter((banner) => !isAd(banner));
       }

@@ -18,6 +18,7 @@ const paths = [
   ...[
     "bilibili.app.view.v1.View/PlayerRelates",
     "bilibili.app.view.v1.View/ViewProgress",
+    "bilibili.community.service.dm.v1.DM/DmView",
     "bilibili.app.viewunite.v1.View/AIRelateAsync",
     "bilibili.app.viewunite.v1.View/PlayPause",
     "bilibili.app.viewunite.v1.View/ViewEndPage",
@@ -50,5 +51,6 @@ test("account, navigation, normal playback and unrelated domains are outside the
     "https://grpc.biliapi.net/bilibili.main.community.reply.v1.Reply/DetailList",
     "https://grpc.biliapi.net/bilibili.main.community.reply.v1.Reply/ReplyInfo",
     "https://grpc.biliapi.net/bilibili.main.community.reply.v2.Reply/SubjectDescription",
+    "https://grpc.biliapi.net/bilibili.community.service.dm.v1.DM/DmSegMobile",
   ]) assert.equal(rules.filter(rule => rule.pattern.test(url)).length, 0, url);
 });

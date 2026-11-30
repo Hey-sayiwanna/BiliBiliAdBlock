@@ -22,14 +22,14 @@ test("account and bottom navigation are outside every response rule", () => {
 });
 
 test("published local JSON artifact matches its maintained source", () => {
-  assert.equal(fs.readFileSync(new URL("../scripts/bilibili-json.v1.5.1.js", import.meta.url), "utf8"),
+  assert.equal(fs.readFileSync(new URL("../scripts/bilibili-json.v1.5.2.js", import.meta.url), "utf8"),
     fs.readFileSync(new URL("../scripts/bilibili-json.js", import.meta.url), "utf8"));
 });
 
 test("binary response rules: video page capped at 512KB, all others unlimited", () => {
   for (const line of moduleText.split("\n").filter(line => line.includes("type=http-response") && line.includes("binary-body-mode=1"))) {
     assert.match(line, /requires-body=true/);
-    if (line.startsWith("Bili.Player.AdPatch =")) {
+    if (["Bili.Player.AdPatch =", "bilibili-dm-view-ad =", "bilibili-search-result-ad =", "bilibili-dynamic-ad ="].some(p => line.startsWith(p))) {
       assert.match(line, /max-size=524288/);
     } else {
       assert.match(line, /max-size=-1/);

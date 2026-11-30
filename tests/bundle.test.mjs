@@ -10,6 +10,7 @@ import { TFInfoReply } from "@biliverse/protobuf/bilibili/app/view/v1/view.js";
 import { PlayViewUniteReply } from "@biliverse/protobuf/bilibili/app/playerunite/v1/playerunite.js";
 import { FragmentType } from "@biliverse/protobuf/bilibili/playershared/playershared.js";
 import { SearchAllResponse } from "@biliverse/protobuf/bilibili/polymer/app/search/v1/search.js";
+import { DmViewReply } from "@biliverse/protobuf/bilibili/community/service/dm/v1/dm.js";
 import { runSurge } from "./surge-runtime.mjs";
 Console.logLevel = "OFF";
 
@@ -173,4 +174,25 @@ test("malformed protobuf fails open without modifying body or headers", async ()
   const result = await runSurge(`${service}AIRelateAsync`, binary(body));
   assert.deepEqual(Array.from(result.body), Array.from(body));
   assert.equal(result.headers["grpc-status"], undefined);
+});
+
+test("published DmView script removes Cloud TV activityMeta watermark while keeping subtitles, interactive commandDms and unknown fields", async () => {
+  const unknown = [0xba, 0x01, 0x04, 0x74, 0x65, 0x73, 0x74];
+  const payload = DmViewReply.toBinary(DmViewReply.create({
+    allow: true,
+    subtitle: { lan: "ai-zh", subtitles: [{ id: 1n, lan: "ai-zh", lanDoc: "中文（自动生成）", subtitleUrl: "https://aisubtitle.hdslb.com/test" }] },
+    activityMeta: ['{"id":10011,"start":0,"end":5,"raw_data":null,"picture":{"mime":"image","resource":"https://i0.hdslb.com/bfs/activity-plat/static/9bdd988aed64a23976d6d5494533a450/vBISHozSu0.png"}}'],
+    commandDms: [{ data: [{ id: 1n, command: "#VOTE#", content: "投票弹幕" }] }],
+  }));
+  const result = await runSurge("https://grpc.biliapi.net/bilibili.community.service.dm.v1.DM/DmView", binary(frame(Uint8Array.from([...payload, ...unknown]), true)), {
+    persisted: JSON.stringify({ ADBlock: { Settings: { DM: { Command: true } } } }),
+  });
+  const bytes = gRPC.decode(result.body);
+  const decoded = DmViewReply.fromBinary(bytes);
+  assert.deepEqual(decoded.activityMeta, []);
+  assert.equal(decoded.subtitle.subtitles.length, 1);
+  assert.equal(decoded.commandDms[0].data.length, 1);
+  assert.equal(decoded.commandDms[0].data[0].command, "#VOTE#");
+  assert.deepEqual(Array.from(bytes.slice(-unknown.length)), unknown);
+  assert.equal(result.headers["grpc-status"], "0");
 });

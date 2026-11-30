@@ -8,7 +8,7 @@
 https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/bilibiliADBLOCk
 ```
 
-订阅地址保持不变，后续在 Surge 中点击“立即更新”即可。当前模块版本：**1.5.2**。
+订阅地址保持不变，后续在 Surge 中点击“立即更新”即可。当前模块版本：**1.5.3**。
 
 ## 安装与更新
 
@@ -30,6 +30,10 @@ https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/bilibiliADB
 保留底部完整导航（包括“会员购”）、“我的”页面、普通评论、非广告活动横幅和动态“最常访问”。本模块优先使用自己的广告选项，避免旧 BoxJS 设置关闭过滤。无法识别并剪除已经录入视频画面的口播或植入广告；接口变化后仍可能需要针对性补充。
 
 ## 更新日志
+
+### 2026-11-30（v1.5.3）
+
+- 补充拦截 `bilibili.community.service.dm.v1.DM/DmView`（仅处理弹幕元数据配置，不拦截 `DmSegMobile` 弹幕分片），复用上游 `DmViewReply.activityMeta` 清理逻辑去除视频播放页左上角「云视听小电视（开电视 看B站TV版）」同步播出图标，完整保留 AI 字幕与投票/关联等互动弹幕。
 
 ### 2026-11-27（v1.5.2）
 
@@ -78,7 +82,7 @@ https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/bilibiliADB
 | 文件 | 作用 |
 | --- | --- |
 | `bilibiliADBLOCk` | Surge 模块安装入口，订阅地址保持不变 |
-| `scripts/bilibili-json.js` / `scripts/bilibili-json.v1.5.1.js` | JSON 去广告源码与搜索/信息流当前运行文件；旧版 v1.4.0 继续供直播使用 |
+| `scripts/bilibili-json.js` / `scripts/bilibili-json.v1.5.2.js` | JSON 去广告源码与搜索/信息流当前运行文件；旧版 v1.4.0 继续供直播使用 |
 | `scripts/bilibili-response.mjs` / `scripts/fix-grpc-headers.mjs` | Protobuf/gRPC 处理入口与客户端兼容适配 |
 | `vendor/Biliverse.ADBlock.v0.7.5.v1.4.2.response.bundle.js` | 当前 Protobuf/gRPC 运行脚本 |
 | `upstream/` / `scripts/build-vendor.mjs` / `tests/` | 上游源码快照、构建入口与回归测试 |
