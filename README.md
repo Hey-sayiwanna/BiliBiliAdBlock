@@ -33,7 +33,7 @@ https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/bilibiliADB
 
 ### 2026-11-30（v1.5.3）
 
-- 补充拦截 `bilibili.community.service.dm.v1.DM/DmView`（仅处理弹幕元数据配置，不拦截 `DmSegMobile` 弹幕分片），复用上游 `DmViewReply.activityMeta` 清理逻辑去除视频播放页左上角「云视听小电视（开电视 看B站TV版）」同步播出图标，完整保留 AI 字幕与投票/关联等互动弹幕。
+- 去除视频播放页左上角「云视听小电视（开电视 看B站TV版）」同步播出图标，完整保留 AI 字幕与投票/关联等互动弹幕。
 
 ### 2026-11-27（v1.5.2）
 
