@@ -22,7 +22,7 @@ test("account and bottom navigation are outside every response rule", () => {
 });
 
 test("published local JSON artifact matches its maintained source", () => {
-  assert.equal(fs.readFileSync(new URL("../scripts/bilibili-json.v1.5.2.js", import.meta.url), "utf8"),
+  assert.equal(fs.readFileSync(new URL("../scripts/bilibili-json.v1.5.4.js", import.meta.url), "utf8"),
     fs.readFileSync(new URL("../scripts/bilibili-json.js", import.meta.url), "utf8"));
 });
 

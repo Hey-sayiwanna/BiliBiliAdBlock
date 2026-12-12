@@ -196,3 +196,13 @@ test("published DmView script removes Cloud TV activityMeta watermark while keep
   assert.deepEqual(Array.from(bytes.slice(-unknown.length)), unknown);
   assert.equal(result.headers["grpc-status"], "0");
 });
+
+test("v1.5.4 SearchAll on grpc.biliapi.net is routed and cleaned", async () => {
+  const payload = SearchAllResponse.toBinary(SearchAllResponse.create({ item: [
+    { goto: "av", cardItem: { oneofKind: "av", av: { title: "keep" } } },
+    { goto: "picture_ad", cardItem: { oneofKind: "cm", cm: {} } },
+    { goto: "video_ad", cardItem: { oneofKind: "cm", cm: {} } },
+  ] }));
+  const result = await runSurge("https://grpc.biliapi.net/bilibili.polymer.app.search.v1.Search/SearchAll", binary(gRPC.encode(payload)));
+  assert.deepEqual(SearchAllResponse.fromBinary(gRPC.decode(result.body)).item.map(item => item.cardItem.oneofKind), ["av"]);
+});

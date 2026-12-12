@@ -8,7 +8,7 @@
 https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/bilibiliADBLOCk
 ```
 
-订阅地址保持不变，后续在 Surge 中点击“立即更新”即可。当前模块版本：**1.5.3**。
+订阅地址保持不变，后续在 Surge 中点击“立即更新”即可。当前模块版本：**1.5.4**。
 
 ## 安装与更新
 
@@ -21,7 +21,7 @@ https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/bilibiliADB
 
 ## 去广告范围
 
-- 开屏、首页信息流、搜索推荐及搜索结果中的广告。
+- 开屏、首页信息流、搜索推荐及搜索结果中的广告；首页推荐里的直播卡片一律不显示。
 - 竖屏短视频流及关联短视频流广告，包含“助TA必火”等商业按钮；保留普通竖屏视频和分享按钮。
 - 直播信息流、直播推荐、直播 Tab 和直播间商业入口。
 - 视频简介区、相关推荐、异步推荐、暂停页、结束页及播放器中明确标识的广告；动态和番剧电影页的广告卡、推广提示与活动弹窗。
@@ -30,6 +30,11 @@ https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/bilibiliADB
 此脚本仅去广告，并未修改底部栏，修改底部栏需用薯薯🍟Enhanced，此模块只是因为原版去广告太多影响启动与观看，所做的精简版，配合薯薯🍟食用更佳
 
 ## 更新日志
+
+### 2026-12-12（v1.5.4）
+
+- 修复搜索结果里的广告（「广告」游戏卡、「创作推广」App 下载卡）没去掉：新版 B站搜索改走 grpc.biliapi.net，补上这个地址。
+- 首页推荐、竖屏视频流里的直播卡片全部屏蔽。
 
 ### 2026-11-30（v1.5.3）
 

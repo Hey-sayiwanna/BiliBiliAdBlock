@@ -1,5 +1,5 @@
 /**
- * Bilibili JSON ad cleaner for Surge (v1.5.2).
+ * Bilibili JSON ad cleaner for Surge (v1.5.4).
  *
  * Local project adaptation by Hey-sayiwanna.
  * Feed/search/live-room handling is derived from BiliUniverse/ADBlock
@@ -42,7 +42,7 @@ function cleanResponse(path, data) {
         delete data.data.tf_panel_customized;
       }
       if (Array.isArray(data?.data?.items)) {
-        data.data.items = data.data.items.filter((item) => item && !isAd(item) &&
+        data.data.items = data.data.items.filter((item) => item && !isAd(item) && !isLive(item) &&
           !["vertical_ad_av", "vertical_ad_picture", "vertical_ad_live", "vertical_pgc"].includes(item.card_goto));
         for (const item of data.data.items) {
           delete item.free_flow_toast;
@@ -105,7 +105,17 @@ function cleanFeed(data) {
       }
       return item;
     })
-    .filter((item) => !isAd(item));
+    .filter((item) => !isAd(item) && !isLive(item));
+}
+
+// v1.5.4：首页推荐和竖屏流里的直播卡片全部去掉（card_goto / goto 为 live、inline_live、vertical_live 等，或跳转直播间）
+function isLive(item) {
+  if (!item || typeof item !== "object") return false;
+  const cardGoto = String(item.card_goto ?? "").toLowerCase();
+  const goto = String(item.goto ?? "").toLowerCase();
+  if (/(?:^|_)live(?:_|$)/.test(cardGoto) || /(?:^|_)live(?:_|$)/.test(goto)) return true;
+  const uri = String(item.uri ?? "");
+  return uri.startsWith("bilibili://live/") || /^https?:\/\/live\.bilibili\.com\//.test(uri);
 }
 
 function cleanLiveRoom(data) {

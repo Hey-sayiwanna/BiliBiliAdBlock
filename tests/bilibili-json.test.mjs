@@ -124,3 +124,25 @@ for (const path of ["/x/v2/splash/list", "/x/v2/splash/brand/list", "/x/v2/splas
     assert.deepEqual(output, { code: 0, data: { keep: true } });
   });
 }
+
+test("v1.5.4 feed removes live cards but keeps videos, bangumi and vertical videos", () => {
+  const output = run("/x/v2/feed/index?device=phone", { data: { items: [
+    { card_type: "small_cover_v2", card_goto: "av", goto: "av", id: "video" },
+    { card_type: "small_cover_v2", card_goto: "live", goto: "live", id: "live-phone" },
+    { card_type: "small_cover_v9", card_goto: "live", goto: "live", id: "live-pad" },
+    { card_type: "large_cover_v1", card_goto: "inline_live", goto: "inline_live", id: "inline-live" },
+    { card_type: "small_cover_v2", card_goto: "av", goto: "av", uri: "bilibili://live/12345?x=1", id: "live-uri" },
+    { card_type: "ogv_small_cover", card_goto: "bangumi", goto: "bangumi", id: "bangumi" },
+    { card_type: "small_cover_v2", card_goto: "av", goto: "vertical_av", id: "vertical" },
+    { card_type: "small_cover_v2", card_goto: "av", goto: "av", title: "Live Aid 1985", uri: "bilibili://video/1", id: "not-live" },
+  ] } });
+  assert.deepEqual(output.data.items.map((item) => item.id), ["video", "bangumi", "vertical", "not-live"]);
+});
+
+test("v1.5.4 story feed removes vertical live rooms", () => {
+  const output = run("/x/v2/feed/index/story?aid=1", { data: { items: [
+    { card_goto: "vertical_av", goto: "vertical_av", id: "v" },
+    { card_goto: "vertical_live", goto: "vertical_live", id: "l" },
+  ] } });
+  assert.deepEqual(output.data.items.map((item) => item.id), ["v"]);
+});
