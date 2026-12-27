@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
-import { gunzipSync, gzipSync } from "node:zlib";
+import { gzipSync } from "node:zlib";
 import { MainListReply } from "@biliverse/protobuf/bilibili/main/community/reply/v1/reply.js";
-import { runSurge } from "./surge-runtime.mjs";
+import { runSurge, surgeUngzip } from "./surge-runtime.mjs";
 
 const moduleText = fs.readFileSync(new URL("../bilibiliADBLOCk", import.meta.url), "utf8");
 const source = fs.readFileSync(new URL(`../${moduleText.match(/bilibili-fast-ad = .*script-path=\S+\/main\/(\S+)/)[1]}`, import.meta.url), "utf8");
@@ -33,7 +33,7 @@ test("comment ad card and promoted top reply are removed, normal replies stay", 
 
 function request(url, msg, store, net) {
   return new Promise(resolve => vm.runInNewContext(source, {
-    console, $utils: { ungzip: b => Uint8Array.from(gunzipSync(b)) },
+    console, $utils: { ungzip: surgeUngzip },
     $persistentStore: { read: k => store[k] ?? null, write: (v, k) => { store[k] = v; return true; } },
     $httpClient: { post: net }, $request: { url, method: "POST", headers: {}, body: frame(Uint8Array.from(msg), true) }, $done: r => resolve(r ?? {}),
   }));
@@ -56,4 +56,14 @@ test("failed preload falls back to the network", async () => {
   const store = {}, net = (o, cb) => cb("timeout");
   await request(PROGRESS, progress, store, net);
   assert.equal((await request(MAIN, first, store, net)).response, undefined);
+});
+
+test("compressed ads are removed even when the native ungzip gives nothing back", async () => {
+  const body = frame(list({ replies: [reply("普通")], cm: field("cm").create({}) }), true);
+  for (const ungzip of [surgeUngzip, () => undefined, () => new Uint8Array(3)]) {
+    const out = await new Promise(resolve => vm.runInNewContext(source, {
+      console, $utils: { ungzip }, $request: { url: MAIN, headers: {} }, $response: response(body), $done: r => resolve(r ?? {}),
+    }));
+    assert.equal(MainListReply.fromBinary(out.body.subarray(5)).cm, undefined);
+  }
 });

@@ -8,7 +8,7 @@
 https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/bilibiliADBLOCk
 ```
 
-订阅地址保持不变，后续在 Surge 中点击“立即更新”即可。当前模块版本：**1.5.5**。
+订阅地址保持不变，后续在 Surge 中点击“立即更新”即可。当前模块版本：**1.5.6**。
 
 ## 安装与更新
 
@@ -30,6 +30,10 @@ https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/bilibiliADB
 此脚本仅去广告，并未修改底部栏，修改底部栏需用薯薯🍟Enhanced，此模块只是因为原版去广告太多影响启动与观看，所做的精简版，配合薯薯🍟食用更佳
 
 ## 更新日志
+
+### 2026-12-27（v1.5.6）
+
+- 修复 v1.5.5 去广告没生效：「流量告急」提示、播放器下方广告、「云视听小电视」图标都重新去掉。
 
 ### 2026-12-27（v1.5.5）
 
@@ -93,7 +97,7 @@ https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/bilibiliADB
 | --- | --- |
 | `bilibiliADBLOCk` | Surge 模块安装入口，订阅地址保持不变 |
 | `scripts/bilibili-json.js` / `scripts/bilibili-json.v1.5.2.js` | JSON 去广告源码与搜索/信息流当前运行文件；旧版 v1.4.0 继续供直播使用 |
-| `scripts/bilibili-fast.v1.5.5.js` | 评论区和播放页（简介、播放地址、弹幕配置）的轻量去广告脚本 |
+| `scripts/bilibili-fast.v1.5.6.js` | 评论区和播放页（简介、播放地址、弹幕配置）的轻量去广告脚本 |
 | `scripts/bilibili-response.mjs` / `scripts/fix-grpc-headers.mjs` | Protobuf/gRPC 处理入口与客户端兼容适配 |
 | `vendor/Biliverse.ADBlock.v0.7.5.v1.4.2.response.bundle.js` | 当前 Protobuf/gRPC 运行脚本 |
 | `upstream/` / `scripts/build-vendor.mjs` / `tests/` | 上游源码快照、构建入口与回归测试 |

@@ -1,5 +1,10 @@
 /*
- * HeyBiliBili！播放页 / 评论区轻量脚本 v1.5.5（引擎 jsc）
+ * HeyBiliBili！播放页 / 评论区轻量脚本 v1.5.6（引擎 jsc）
+ *
+ * v1.5.6：修好 v1.5.5 全部原样放行（流量告急、播放器下方广告、云视听小电视又冒出来）。
+ *   原因：$utils.ungzip 读的是 Uint8Array 背后的整块内存，不认 subarray 的起点，
+ *   直接把「去掉 5 字节帧头的那一段」递过去，它会从帧头开始读，解压必然失败。现在先 slice 复制一份再解压，
+ *   并核对解压后的长度；对不上就用脚本自带的解压，不再静默放行。
  *
  * 为什么有它：原来播放页和评论区每个接口都要先加载 1.09 MB 的整包再解析，点开一个视频要同时跑 6 个，
  * 只能排队，播放地址、简介、评论都被拖慢。这里直接在 protobuf 二进制上删广告字段：
@@ -189,12 +194,95 @@ const HANDLERS = {
 
 // ---------- gRPC 帧 ----------
 const bytes = (x) => (x instanceof Uint8Array ? x : x && x.byteLength !== undefined ? new Uint8Array(x.buffer || x, x.byteOffset || 0, x.byteLength) : new Uint8Array(0));
+// 交给 Surge 原生接口的数据一律先复制成独立的一份（见文件头 v1.5.6）
+function gunzip(view) {
+  const z = view.slice(), n = z.length;
+  if (n < 18 || z[0] !== 31 || z[1] !== 139) throw Error("gzip");
+  const size = z[n - 4] + z[n - 3] * 256 + z[n - 2] * 65536 + z[n - 1] * 16777216;
+  if (size > 8388608) throw Error("size");
+  let out = null;
+  try { out = bytes($utils.ungzip(z)); } catch (_) { out = null; }
+  return out && out.length === size ? out : inflate(z, size);
+}
+// 备用解压：原生接口给不出正确结果时才用
+const LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], LX = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+const DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577], DX = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+function huff(len) {
+  const count = new Uint16Array(16), at = new Uint16Array(16), sym = new Uint16Array(len.length);
+  for (const l of len) count[l]++;
+  count[0] = 0;
+  for (let i = 1; i < 16; i++) at[i] = at[i - 1] + count[i - 1];
+  for (let i = 0; i < len.length; i++) if (len[i]) sym[at[len[i]]++] = i;
+  return { count, sym };
+}
+function inflate(z, size) {
+  const out = new Uint8Array(size), flag = z[3];
+  let p = 10, o = 0, bit = 0, have = 0;
+  if (flag & 4) p += 2 + z[p] + z[p + 1] * 256;
+  if (flag & 8) while (z[p++]);
+  if (flag & 16) while (z[p++]);
+  if (flag & 2) p += 2;
+  const bits = (n) => {
+    while (have < n) { if (p >= z.length) throw Error("eof"); bit |= z[p++] << have; have += 8; }
+    const v = bit & ((1 << n) - 1); bit >>>= n; have -= n; return v;
+  };
+  const sym = (h) => {
+    let code = 0, first = 0, idx = 0;
+    for (let l = 1; l < 16; l++) {
+      code |= bits(1);
+      const c = h.count[l];
+      if (code - c < first) return h.sym[idx + (code - first)];
+      idx += c; first = (first + c) << 1; code <<= 1;
+    }
+    throw Error("huff");
+  };
+  let last = 0;
+  while (!last) {
+    last = bits(1);
+    const type = bits(2);
+    if (type === 0) {
+      bit = 0; have = 0;
+      const n = z[p] + z[p + 1] * 256; p += 4;
+      if (p + n > z.length || o + n > size) throw Error("stored");
+      out.set(z.subarray(p, p + n), o); p += n; o += n;
+      continue;
+    }
+    if (type === 3) throw Error("block");
+    let lit, dist;
+    if (type === 1) {
+      const l = new Uint8Array(288).fill(8, 0, 144).fill(9, 144, 256).fill(7, 256, 280).fill(8, 280, 288);
+      lit = huff(l); dist = huff(new Uint8Array(30).fill(5));
+    } else {
+      const nl = bits(5) + 257, nd = bits(5) + 1, nc = bits(4) + 4, cl = new Uint8Array(19), order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+      for (let i = 0; i < nc; i++) cl[order[i]] = bits(3);
+      const hc = huff(cl), all = new Uint8Array(nl + nd);
+      for (let i = 0; i < nl + nd;) {
+        const s = sym(hc);
+        if (s < 16) { all[i++] = s; continue; }
+        const prev = s === 16 ? all[i - 1] : 0;
+        let rep = s === 16 ? 3 + bits(2) : s === 17 ? 3 + bits(3) : 11 + bits(7);
+        while (rep-- && i < nl + nd) all[i++] = prev;
+      }
+      lit = huff(all.subarray(0, nl)); dist = huff(all.subarray(nl));
+    }
+    for (;;) {
+      const s = sym(lit);
+      if (s < 256) { if (o >= size) throw Error("over"); out[o++] = s; continue; }
+      if (s === 256) break;
+      const len = LB[s - 257] + bits(LX[s - 257]), ds = sym(dist), d = DB[ds] + bits(DX[ds]);
+      if (!(d <= o) || !(o + len <= size)) throw Error("copy");
+      for (let i = 0; i < len; i++, o++) out[o] = out[o - d];
+    }
+  }
+  if (o !== size) throw Error("short");
+  return out;
+}
 function unpack(raw) {
   if (raw.length < 5 || raw[0] > 1) return null;
   const n = raw[1] * 16777216 + raw[2] * 65536 + raw[3] * 256 + raw[4];
   if (n !== raw.length - 5) return null; // 不是完整的一帧就不碰
   const body = raw.subarray(5);
-  return raw[0] ? bytes($utils.ungzip(body)) : body;
+  return raw[0] ? gunzip(body) : body;
 }
 // gRPC-Web：完成状态放在最后一帧里（新版 App 不用，留着兼容）
 function unpackWeb(raw) {

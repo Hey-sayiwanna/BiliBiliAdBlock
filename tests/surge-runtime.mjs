@@ -2,6 +2,8 @@ import fs from "node:fs";
 import vm from "node:vm";
 import { gunzipSync } from "node:zlib";
 
+// 和真机一样：原生解压从整块内存开头读，不认 subarray 的起点；失败时不报错，只是没有结果
+export const surgeUngzip = view => { try { return Uint8Array.from(gunzipSync(new Uint8Array(view.buffer))); } catch { return undefined; } };
 const text = fs.readFileSync(new URL("../bilibiliADBLOCk", import.meta.url), "utf8");
 const rules = text.split("\n").filter(line => /type=http-(?:request|response)/.test(line)).map(line => ({
   phase: line.match(/type=http-(request|response)/)[1],
@@ -25,7 +27,7 @@ export async function runSurge(url, response, { bodyBytes = false, persisted = n
         URL, TextEncoder, TextDecoder, Uint8Array, ArrayBuffer,
         console: { log, error: log, warn: log, info: log, debug: log },
         $environment: { "surge-version": "test" },
-        $utils: { ungzip: bytes => Uint8Array.from(gunzipSync(bytes)) },
+        $utils: { ungzip: surgeUngzip },
         $script: { startTime: Date.now() / 1000 },
         $persistentStore: { read: () => persisted, write: () => true },
         $argument: rule.argument,
