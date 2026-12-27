@@ -29,7 +29,7 @@ test("published local JSON artifact matches its maintained source", () => {
 test("binary response rules: video page capped at 512KB, all others unlimited", () => {
   for (const line of moduleText.split("\n").filter(line => line.includes("type=http-response") && line.includes("binary-body-mode=1"))) {
     assert.match(line, /requires-body=true/);
-    if (["Bili.Player.AdPatch =", "bilibili-dm-view-ad =", "bilibili-search-result-ad =", "bilibili-dynamic-ad ="].some(p => line.startsWith(p))) {
+    if (["Bili.Player.AdPatch =", "bilibili-fast-ad =", "bilibili-search-result-ad =", "bilibili-dynamic-ad ="].some(p => line.startsWith(p))) {
       assert.match(line, /max-size=524288/);
     } else {
       assert.match(line, /max-size=-1/);

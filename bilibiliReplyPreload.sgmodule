@@ -1,0 +1,16 @@
+#!name=HeyBiliBili评论预加载！
+#!desc=v1：支持哔哩哔哩 8.76.0。新增：打开视频时先取好第一页评论，点「评论」直接出来。要配合 HeyBiliBili！v1.5.5 一起用，想停用关掉这个模块就行。
+#!author=Hey-sayiwanna
+#!category=Surge去广告
+#!date=2026-12-27
+#!version=1
+
+[Script]
+# 打开视频时顺手取第一页评论（只留最近一个视频，3 分钟有效，用一次就删）；取不到就照常走网络
+bilibili-reply-preload = type=http-request,pattern=^https?://(?:grpc\.biliapi\.net|app\.(?:bilibili\.com|biliapi\.(?:net|com)))/bilibili\.app\.viewunite\.v1\.View/ViewProgress(?:\?.*)?$,requires-body=true,max-size=131072,timeout=6,binary-body-mode=1,engine=jsc,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/scripts/bilibili-fast.v1.5.5.js
+# 点「评论」：取好了就本地直接给
+bilibili-reply-serve = type=http-request,pattern=^https?://(?:grpc\.biliapi\.net|app\.(?:bilibili\.com|biliapi\.(?:net|com)))/bilibili\.main\.community\.reply\.v1\.Reply/MainList(?:\?.*)?$,requires-body=true,max-size=131072,timeout=5,binary-body-mode=1,engine=jsc,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/scripts/bilibili-fast.v1.5.5.js
+
+[MITM]
+hostname = %APPEND% app.bilibili.com, app.biliapi.net, app.biliapi.com, grpc.biliapi.net
+h2 = true
