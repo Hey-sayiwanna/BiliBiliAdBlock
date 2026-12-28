@@ -3,7 +3,7 @@ import fs from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 
-const source = fs.readFileSync(new URL("../scripts/bilibili-layout.v1.5.7.js", import.meta.url), "utf8");
+const source = fs.readFileSync(new URL("../scripts/bilibili-layout.v1.5.8.js", import.meta.url), "utf8");
 const TAB = "https://app.bilibili.com/x/resource/show/tab/v2?build=87600100";
 const MINE = "https://app.bilibili.com/x/v2/account/mine?build=87600100";
 function run(url, body, store = {}) {
@@ -40,9 +40,28 @@ test("layout saved in Enhanced is taken over until the user decides here", () =>
 
 test("我的 page gets exactly one entry after 设置", () => {
   const page = { code: 0, data: { sections_v2: [{ title: "更多服务", items: [{ id: 1, title: "设置", uri: "bilibili://user_center/setting" }, { id: 2, title: "其他", uri: "x" }] }] } };
-  const once = run(MINE, page).body;
+  const store = { HeyBili_layout: "{\"on\":0,\"mine\":0}" };
+  const once = run(MINE, page, store).body;
   assert.deepEqual(JSON.parse(once).data.sections_v2[0].items.map(x => x.title), ["设置", "Hey BILIBILI", "其他"]);
-  assert.equal(run(MINE, once).body, once);
+  assert.equal(run(MINE, once, store).body, once);
+});
+
+test("我的 page is slimmed by name or link, whatever the ids are", () => {
+  const item = (id, title, uri = "x") => ({ id, title, uri });
+  const data = { live_tip: { text: "年报" }, vip: { type: 1 }, sections_v2: [
+    { items: [item(396, "离线缓存"), item(397, "历史", "bilibili://user_center/history")] },
+    { title: "创作中心", items: [item(171, "创作中心"), item(174, "有奖活动")] },
+    { title: "我的服务", items: [item(404, "我的钱包"), item(3046, "必火推广")] },
+    { title: "更多服务", items: [item(812, "听视频"), item(410, "设置", "bilibili://user_center/setting")] },
+  ] };
+  const out = JSON.parse(run(MINE, { code: 0, data }).body).data;
+  assert.deepEqual(out.sections_v2.map(s => s.items.map(x => x.title)), [["离线缓存", "历史"], ["我的钱包"], ["设置", "Hey BILIBILI"]]);
+  assert.equal(out.live_tip, undefined); assert.deepEqual(out.vip, { type: 1 });
+});
+
+test("without a recognisable 设置 nothing is removed", () => {
+  const out = JSON.parse(run(MINE, { code: 0, data: { sections_v2: [{ title: "新版", items: [{ title: "必火推广", uri: "y" }] }] } }).body).data;
+  assert.deepEqual(out.sections_v2[0].items.map(x => x.title), ["必火推广", "Hey BILIBILI"]);
 });
 
 test("unknown or broken answers pass through", () => {

@@ -1,9 +1,9 @@
 #!name=HeyBiliBili！
-#!desc=v1.5.7：支持哔哩哔哩 8.76.0。新增：底栏和首页顶部可以自己选，不用再另开 Enhanced。自定义：B站「我的 → Hey BILIBILI」。
+#!desc=v1.5.8：支持哔哩哔哩 8.76.0。优化：「我的」页去掉创作中心、活动横幅和用不上的服务；设置页重做，一屏放下，点了就保存。自定义：B站「我的 → Hey BILIBILI」。
 #!author=Hey-sayiwanna
 #!category=Surge去广告
 #!date=2026-12-29
-#!version=1.5.7
+#!version=1.5.8
 
 [Map Local]
 
@@ -25,10 +25,10 @@ Bili.Player.AdPatch = type=http-response,pattern=^https?://(?:grpc\.biliapi\.net
 bilibili-search-result-ad = type=http-response,pattern=^https?://(?:grpc\.biliapi\.net|app\.(?:bilibili\.com|biliapi\.(?:net|com)))/bilibili\.polymer\.app\.search\.v1\.Search/SearchAll(?:\?.*)?$,requires-body=true,max-size=524288,timeout=10,binary-body-mode=1,engine=webview,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/vendor/Biliverse.ADBlock.v0.7.5.v1.4.2.response.bundle.js,argument=Storage=Argument&View.AD=true&Search.AD=true&PGC.AD=true&Dynamic.AdCard=true&Dynamic.PersonalAdCard=true&Dynamic.HotTopics=false&Dynamic.MostVisited=false&Reply.AD=true&Reply.CommercialLinks=true&Reply.SubjectDescriptionCommercial=true&Privacy.Tracking=false&Privacy.Strict=false&LogLevel=WARN
 bilibili-dynamic-ad = type=http-response,pattern=^https?://(?:grpc\.biliapi\.net|app\.(?:bilibili\.com|biliapi\.(?:net|com)))/bilibili\.app\.dynamic\.v2\.Dynamic/Dyn(?:All|Video)(?:Personal)?(?:\?.*)?$,requires-body=true,max-size=524288,timeout=10,binary-body-mode=1,engine=webview,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/vendor/Biliverse.ADBlock.v0.7.5.v1.4.2.response.bundle.js,argument=Storage=Argument&View.AD=true&Search.AD=true&PGC.AD=true&Dynamic.AdCard=true&Dynamic.PersonalAdCard=true&Dynamic.HotTopics=false&Dynamic.MostVisited=false&Reply.AD=true&Reply.CommercialLinks=true&Reply.SubjectDescriptionCommercial=true&Privacy.Tracking=false&Privacy.Strict=false&LogLevel=WARN
 bilibili-pgc-player-ad = type=http-response,pattern=^https?://(?:grpc\.biliapi\.net|app\.(?:bilibili\.com|biliapi\.(?:net|com)))/bilibili\.pgc\.gateway\.player\.v2\.PlayURL/PlayView(?:\?.*)?$,requires-body=true,max-size=-1,timeout=10,binary-body-mode=1,engine=webview,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/vendor/Biliverse.ADBlock.v0.7.5.v1.4.2.response.bundle.js,argument=Storage=Argument&View.AD=true&Search.AD=true&PGC.AD=true&Dynamic.AdCard=true&Dynamic.PersonalAdCard=true&Dynamic.HotTopics=false&Dynamic.MostVisited=false&Reply.AD=true&Reply.CommercialLinks=true&Reply.SubjectDescriptionCommercial=true&Privacy.Tracking=false&Privacy.Strict=false&LogLevel=WARN
-# 底栏、首页顶部布局，和「我的 → Hey BILIBILI」入口：没设置过就原样放行
-bilibili-layout = type=http-response,pattern=^https?://app\.(?:bilibili\.com|biliapi\.(?:net|com))/x/(?:resource/show/tab/v2|v2/account/mine(?:/ipad)?)(?:\?.*)?$,requires-body=true,max-size=524288,timeout=10,engine=jsc,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/scripts/bilibili-layout.v1.5.7.js
+# 底栏、首页顶部布局（没设置过就原样放行），精简「我的」页，加「Hey BILIBILI」入口
+bilibili-layout = type=http-response,pattern=^https?://app\.(?:bilibili\.com|biliapi\.(?:net|com))/x/(?:resource/show/tab/v2|v2/account/mine(?:/ipad)?)(?:\?.*)?$,requires-body=true,max-size=524288,timeout=10,engine=jsc,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/scripts/bilibili-layout.v1.5.8.js
 # 设置页本身：本地直接返回，不连 B站
-bilibili-settings = type=http-request,pattern=^https?://app\.bilibili\.com/heybili/,timeout=10,engine=jsc,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/scripts/bilibili-layout.v1.5.7.js
+bilibili-settings = type=http-request,pattern=^https?://app\.bilibili\.com/heybili/,timeout=10,engine=jsc,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/scripts/bilibili-layout.v1.5.8.js
 
 [MITM]
 hostname = %APPEND% app.bilibili.com, app.biliapi.net, app.biliapi.com, api.bilibili.com, api.biliapi.net, grpc.biliapi.net, api.live.bilibili.com

@@ -8,7 +8,7 @@
 https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/bilibiliADBLOCk
 ```
 
-订阅地址保持不变，后续在 Surge 中点击“立即更新”即可。当前模块版本：**1.5.7**。
+订阅地址保持不变，后续在 Surge 中点击“立即更新”即可。当前模块版本：**1.5.8**。
 
 ## 安装与更新
 
@@ -31,11 +31,16 @@ https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/bilibiliADB
 
 ## 底栏和顶部布局
 
-打开 B站「**我的 → Hey BILIBILI**」，用开关选底栏放哪几个按钮、首页顶部放哪些标签、打开 App 先看哪个，保存后把 B站划掉重开生效；点「B站原样」随时恢复。
+打开 B站「**我的 → Hey BILIBILI**」，点一下就能选底栏放哪几个按钮、首页顶部放哪些标签、打开 App 先看哪个，自动保存，把 B站划掉重开生效；点「恢复原样」随时还原。
 
-这两块功能来自薯薯🍟的 [Biliverse/Enhanced](https://github.com/Biliverse/Enhanced)，这里只收了底栏和顶部，「我的」页除了多一行入口，其余保持原样。两个模块改的是同一个接口，只开一个就行。
+这两块功能来自薯薯🍟的 [Biliverse/Enhanced](https://github.com/Biliverse/Enhanced)，这里只收了底栏和顶部，「我的」页的精简另外写，也能在同一个页面里关掉。两个模块改的是同一个接口，只开一个就行。
 
 ## 更新日志
+
+### 2026-12-29（v1.5.8）
+
+- 「我的」页默认精简：去掉创作中心、年度报告这类活动横幅和用不上的服务，只留离线缓存、历史记录、收藏、稍后再看、课程、装扮、钱包、游戏中心、联系客服和设置。需要创作中心的，在「**我的 → Hey BILIBILI**」里关掉「精简「我的」页」就回来。
+- Hey BILIBILI 设置页重做：一屏横排，点了自动保存。
 
 ### 2026-12-29（v1.5.7）
 
@@ -108,7 +113,7 @@ https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/bilibiliADB
 | `bilibiliADBLOCk` | Surge 模块安装入口，订阅地址保持不变 |
 | `scripts/bilibili-json.js` / `scripts/bilibili-json.v1.5.2.js` | JSON 去广告源码与搜索/信息流当前运行文件；旧版 v1.4.0 继续供直播使用 |
 | `scripts/bilibili-fast.v1.5.6.js` | 评论区和播放页（简介、播放地址、弹幕配置）的轻量去广告脚本 |
-| `scripts/bilibili-layout.v1.5.7.js` | 底栏和顶部布局、「Hey BILIBILI」设置页 |
+| `scripts/bilibili-layout.v1.5.8.js` | 底栏和顶部布局、精简「我的」页、「Hey BILIBILI」设置页 |
 | `scripts/bilibili-response.mjs` / `scripts/fix-grpc-headers.mjs` | Protobuf/gRPC 处理入口与客户端兼容适配 |
 | `vendor/Biliverse.ADBlock.v0.7.5.v1.4.2.response.bundle.js` | 当前 Protobuf/gRPC 运行脚本 |
 | `upstream/` / `scripts/build-vendor.mjs` / `tests/` | 上游源码快照、构建入口与回归测试 |

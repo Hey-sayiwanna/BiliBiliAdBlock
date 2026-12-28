@@ -31,7 +31,7 @@ Local license copies are included in `licenses/`. The build resolves public npm 
 - Source: https://github.com/Biliverse/Enhanced
 - Source commit: `27dada480261e9857cdb7b95049f5fef8dcc1595`
 - License: Apache License 2.0, included in `licenses/Biliverse-Enhanced-Apache-2.0.txt`.
-- Used in `scripts/bilibili-layout.v1.5.7.js`: the button and tab tables (`Tab`, `RegionList`) from `src/function/database.mjs`, and the approach of replacing `/x/resource/show/tab/v2` and adding one entry to the account page. The code and the settings page are rewritten; only the bottom bar and the home top bar are included.
+- Used in `scripts/bilibili-layout.v1.5.8.js`: the button and tab tables (`Tab`, `RegionList`) from `src/function/database.mjs`, and the approach of replacing `/x/resource/show/tab/v2` and adding one entry to the account page. The code and the settings page are rewritten; only the bottom bar and the home top bar are included. The list of account-page items that stay follows the upstream defaults; matching is by title and link.
 
 ## BiliUniverse/ADBlock
 
