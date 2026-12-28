@@ -41,10 +41,10 @@ for (const [host, path] of paths) {
   });
 }
 
-test("account, navigation, normal playback and unrelated domains are outside the rewrite scope", () => {
+test("account data, skins, normal playback and unrelated domains are outside the rewrite scope", () => {
   for (const url of [
-    "https://app.bilibili.com/x/v2/account/mine",
-    "https://app.bilibili.com/x/resource/show/tab/v2",
+    "https://app.bilibili.com/x/v2/account/myinfo",
+    "https://app.bilibili.com/x/resource/show/skin",
     "https://api.bilibili.com/x/player/wbi/playurl?avid=1",
     "https://grpc.biliapi.net/bilibili.app.viewunite.v1.View/ViewOther",
     "https://example.com/bilibili.app.viewunite.v1.View/PlayPause",

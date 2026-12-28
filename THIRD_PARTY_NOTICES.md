@@ -26,6 +26,13 @@ The bundle also incorporates the following runtime dependencies, under their ori
 
 Local license copies are included in `licenses/`. The build resolves public npm packages; the public `@nsnanocat/grpc` 1.1.0 tarball has the same integrity hash as the upstream lockfile's GitHub Packages artifact. No package registry token is required for this project's root build.
 
+## Biliverse/Enhanced v0.6.4
+
+- Source: https://github.com/Biliverse/Enhanced
+- Source commit: `27dada480261e9857cdb7b95049f5fef8dcc1595`
+- License: Apache License 2.0, included in `licenses/Biliverse-Enhanced-Apache-2.0.txt`.
+- Used in `scripts/bilibili-layout.v1.5.7.js`: the button and tab tables (`Tab`, `RegionList`) from `src/function/database.mjs`, and the approach of replacing `/x/resource/show/tab/v2` and adding one entry to the account page. The code and the settings page are rewritten; only the bottom bar and the home top bar are included.
+
 ## BiliUniverse/ADBlock
 
 This project retains the historical, unmodified release artifacts and source snapshot from BiliUniverse/ADBlock v0.6.24. These artifacts are no longer referenced by the active module.
@@ -38,4 +45,4 @@ This project retains the historical, unmodified release artifacts and source sna
   - `vendor/BiliUniverse.ADBlock.v0.6.24.response.bundle.js`
 - Source snapshot: `upstream/BiliUniverse-ADBlock-v0.6.24`
 
-The JSON cleaner in `scripts/bilibili-json.js` is a smaller local adaptation. It intentionally omits account-page processing so the bottom navigation, including 会员购, is preserved.
+The JSON cleaner in `scripts/bilibili-json.js` is a smaller local adaptation. It intentionally omits account-page processing so the bottom navigation, including 会员购, is preserved unless the user picks another layout in 「Hey BILIBILI」.

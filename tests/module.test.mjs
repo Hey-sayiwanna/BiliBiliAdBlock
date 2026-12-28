@@ -14,10 +14,12 @@ test("every runtime script uses this repository and exists locally", () => {
   }
 });
 
-test("account and bottom navigation are outside every response rule", () => {
-  const patterns = [...moduleText.matchAll(/pattern=([^,\n]+)/g)].map(match => new RegExp(match[1]));
-  for (const path of ["/x/v2/account/mine", "/x/resource/show/tab/v2"]) {
-    assert.ok(patterns.every(pattern => !pattern.test(`https://app.bilibili.com${path}`)));
+test("bottom bar and 我的 page go to the layout script only", () => {
+  const rules = moduleText.split("\n").filter(line => line.includes("type=http-response"));
+  for (const path of ["/x/v2/account/mine", "/x/v2/account/mine/ipad", "/x/resource/show/tab/v2"]) {
+    const hit = rules.filter(line => new RegExp(line.match(/pattern=([^,\n]+)/)[1]).test(`https://app.bilibili.com${path}?a=1`));
+    assert.equal(hit.length, 1, path);
+    assert.ok(hit[0].startsWith("bilibili-layout ="), path);
   }
 });
 

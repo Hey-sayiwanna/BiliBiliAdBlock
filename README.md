@@ -8,7 +8,7 @@
 https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/bilibiliADBLOCk
 ```
 
-订阅地址保持不变，后续在 Surge 中点击“立即更新”即可。当前模块版本：**1.5.6**。
+订阅地址保持不变，后续在 Surge 中点击“立即更新”即可。当前模块版本：**1.5.7**。
 
 ## 安装与更新
 
@@ -27,9 +27,19 @@ https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/bilibiliADB
 - 视频简介区、相关推荐、异步推荐、暂停页、结束页及播放器中明确标识的广告；动态和番剧电影页的广告卡、推广提示与活动弹窗。
 - 评论区结构化商业卡、置顶带货推广、评论中的商品跳转，以及办卡免流和“流量告急”提示。
 
-此脚本仅去广告，并未修改底部栏，修改底部栏需用薯薯🍟Enhanced，此模块只是因为原版去广告太多影响启动与观看，所做的精简版，配合薯薯🍟食用更佳
+此模块是因为原版去广告太多影响启动与观看，所做的精简版。
+
+## 底栏和顶部布局
+
+打开 B站「**我的 → Hey BILIBILI**」，用开关选底栏放哪几个按钮、首页顶部放哪些标签、打开 App 先看哪个，保存后把 B站划掉重开生效；点「B站原样」随时恢复。
+
+这两块功能来自薯薯🍟的 [Biliverse/Enhanced](https://github.com/Biliverse/Enhanced)，这里只收了底栏和顶部，「我的」页除了多一行入口，其余保持原样。两个模块改的是同一个接口，只开一个就行。
 
 ## 更新日志
+
+### 2026-12-29（v1.5.7）
+
+- 新增底栏和首页顶部布局：底栏按钮、顶部标签、打开 App 先看哪个、顶栏左右两边的按钮都能自己选，开关在 B站「**我的 → Hey BILIBILI**」。没设置过就是 B站原样；以前用 Enhanced 设过的布局会自动接着用。
 
 ### 2026-12-27（v1.5.6）
 
@@ -98,6 +108,7 @@ https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/bilibiliADB
 | `bilibiliADBLOCk` | Surge 模块安装入口，订阅地址保持不变 |
 | `scripts/bilibili-json.js` / `scripts/bilibili-json.v1.5.2.js` | JSON 去广告源码与搜索/信息流当前运行文件；旧版 v1.4.0 继续供直播使用 |
 | `scripts/bilibili-fast.v1.5.6.js` | 评论区和播放页（简介、播放地址、弹幕配置）的轻量去广告脚本 |
+| `scripts/bilibili-layout.v1.5.7.js` | 底栏和顶部布局、「Hey BILIBILI」设置页 |
 | `scripts/bilibili-response.mjs` / `scripts/fix-grpc-headers.mjs` | Protobuf/gRPC 处理入口与客户端兼容适配 |
 | `vendor/Biliverse.ADBlock.v0.7.5.v1.4.2.response.bundle.js` | 当前 Protobuf/gRPC 运行脚本 |
 | `upstream/` / `scripts/build-vendor.mjs` / `tests/` | 上游源码快照、构建入口与回归测试 |
@@ -108,6 +119,6 @@ https://raw.githubusercontent.com/Hey-sayiwanna/bilibiliAdBlock/main/bilibiliADB
 
 感谢 **薯薯及所有上游贡献者**，感谢 [Biliverse/ADBlock](https://github.com/Biliverse/ADBlock)（原 BiliUniverse/ADBlock）开源去广告实现，也感谢相关 Protobuf、gRPC 和工具库的维护者。[上游使用指南](https://biliverse.github.io/guide/ad-block.html)。
 
-**本项目的工作是将上游去广告功能抽取出来、精简模块，并进行针对性适配。核心去广告能力来自上游开源项目。** 模块聚焦去广告，未接入设置面板、账号与导航改写、青少年模式、弹幕和空降助手等功能。
+**本项目的工作是将上游去广告功能抽取出来、精简模块，并进行针对性适配。核心去广告能力来自上游开源项目。** 模块聚焦去广告，另外只收了 [Biliverse/Enhanced](https://github.com/Biliverse/Enhanced) 的底栏和顶部布局；账号改写、青少年模式、弹幕和空降助手等功能未接入。
 
 上游及依赖的来源、许可证和本地修改记录见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)，相关许可文件保留在 `licenses/` 与上游源码快照中。
